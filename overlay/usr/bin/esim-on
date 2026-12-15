@@ -1,0 +1,3 @@
+#!/bin/sh
+. /etc/profile.d/40-esim.sh
+esim-on "$@"
