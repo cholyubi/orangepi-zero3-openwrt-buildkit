@@ -105,6 +105,19 @@ F = fakta terverifikasi (di board/build kita), I = inferensi dari pola upstream,
 Catatan: driver UWE5622 out-of-tree di semua versi OpenWrt (F) — ganti base/ImmortalWrt
 tidak menyelesaikan driver; kernel dan versi OpenWrt terkunci berpasangan.
 
+> **Peringatan EOL 24.10 (sumber: pengumuman resmi OpenWrt 8 Des 2026,
+> https://lists.openwrt.org/pipermail/openwrt-announce/2026-December/000091.html):**
+> OpenWrt official 24.10 end-of-life sejak September 2026 dan tidak lagi menerima
+> security fix; 25.12 adalah satu-satunya seri stabil yang didukung (sampai rilis
+> mayor berikutnya, diperkirakan Feb 2027). Varian berbasis 24 (official maupun
+> ImmortalWrt) karena itu **hanya untuk tes resep, jangan pemakaian harian**.
+>
+> **25.12.7 (pengumuman yang sama, 8 Des 2026):** direncanakan rilis minggu berikutnya
+> (pertengahan Des 2026), kernel naik 6.12.112 → 6.12.121. Modul wiphyfix di kit ini
+> vermagic 6.12.112, jadi **TIDAK bisa dipakai apa adanya di 25.12.7 — wajib rebuild**
+> dari source + patch sesuai resep (§4.2, Gate M). Saat 25.12.7 rilis, jadikan itu tes
+> nyata pertama resep rebuild modul.
+
 ### 2.1 Matriks 4 varian target build/tes (permintaan pemilik board 2026-12-15)
 
 pemilik board mau mencoba empat varian. Hanya satu yang terbukti; tiga lainnya dokumentasi resep
@@ -114,8 +127,8 @@ saja — **belum dibangun, belum diflash, belum dites**.
 |---|---|---|---|---|---|---|
 | OpenWrt official 25.12.6 | ImageBuilder official sunxi/cortex-a53 | 6.12.112 + 6.18.55 (F) | apk/.apk (F) | wiphyfix WAJIB + set_wiphy_params + werror-fix (F) | openwrt25 .apk (F) | **TERBUKTI di board** (v6, reboot-proven) |
 | ImmortalWrt 25 | ImageBuilder/firmware selector ImmortalWrt 25.12 | diharapkan mengikuti upstream 25.12: kernel 6.12, backports 6.18 (I) | diharapkan apk/.apk (I) | wiphyfix wajib bila backports ≥6.13 (I); patch lain cek apply | openwrt25 .apk bila apk (I) | Belum dites — Gate V/M/D/P + tes one-shot wajib |
-| OpenWrt official 24.10 | ImageBuilder official sunxi/cortex-a53 | 6.6 + backports 6.12 (F) | opkg/.ipk (F) | wiphyfix TIDAK perlu/tidak apply; set_wiphy_params tidak dipakai; werror-fix cek kebutuhan | openwrt24 .ipk (F, ada di rilis) | Belum dites dengan kit v7 |
-| ImmortalWrt 24 | ImageBuilder/firmware selector ImmortalWrt 24.10 | diharapkan kernel 6.6, backports 6.12 (I) | diharapkan opkg/.ipk (I) | sama seperti official 24.10 (I) | openwrt24 .ipk bila opkg (I) | Belum dites — Gate V/M/D/P + tes one-shot wajib |
+| OpenWrt official 24.10 | ImageBuilder official sunxi/cortex-a53 | 6.6 + backports 6.12 (F) | opkg/.ipk (F) | wiphyfix TIDAK perlu/tidak apply; set_wiphy_params tidak dipakai; werror-fix cek kebutuhan | openwrt24 .ipk (F, ada di rilis) | Belum dites dengan kit v7 — **EOL Sep 2026, tes resep saja, jangan harian** |
+| ImmortalWrt 24 | ImageBuilder/firmware selector ImmortalWrt 24.10 | diharapkan kernel 6.6, backports 6.12 (I) | diharapkan opkg/.ipk (I) | sama seperti official 24.10 (I) | openwrt24 .ipk bila opkg (I) | Belum dites — Gate V/M/D/P + tes one-shot wajib; **basis 24 EOL, tes saja** |
 
 Aturan untuk ketiga varian belum-terbukti:
 - Semua nilai (I) wajib dikonfirmasi Gate V di image hasil build sebelum memilih patch;
@@ -126,10 +139,12 @@ Aturan untuk ketiga varian belum-terbukti:
   modemmanager-autofix mengikuti package manager varian (§4.4).
 - Tes one-shot driver (§4.2) wajib lolos sebelum autoload/AP di tiap varian.
 
-**Urutan tes yang disarankan** (dari paling dekat ke yang terbukti):
+**Urutan tes yang disarankan** (diperbarui 2026-12-15 mengikuti pengumuman EOL di §2):
 1. ImmortalWrt 25 — paling mirip basis terbukti, patch yang sama kemungkinan besar berlaku.
-2. OpenWrt official 24.10 — beda generasi tapi upstream jelas.
-3. ImmortalWrt 24 — beda generasi + beda distro, paling banyak variabel.
+2. OpenWrt official 25.12.7 saat rilis (pertengahan Des 2026, kernel 6.12.121) — tes
+   nyata pertama resep rebuild modul; modul kit 6.12.112 tidak bisa dipakai apa adanya.
+3. OpenWrt official 24.10 — beda generasi tapi upstream jelas; **EOL, tes resep saja**.
+4. ImmortalWrt 24 — paling belakang: beda generasi + beda distro + basis EOL, tes saja.
 
 **Flashing tiap varian butuh persetujuan + kehadiran fisik pemilik board** (dia yang flash SD,
 power-cycle, dan colok perangkat). Jalan pulang selalu: image v6 official 25.12.6 +
