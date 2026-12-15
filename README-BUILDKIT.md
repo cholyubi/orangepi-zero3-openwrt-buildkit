@@ -228,7 +228,7 @@ Salin `overlay/` ke rootfs. Isi kunci:
   secret, wireless key bila encryption diganti).
 
 ### 4.5 Paket — daftar berlaku, nama/format sensitif versi
-Samakan dengan `packages.txt` (355) sejauh feed versi target menyediakan; nama paket bisa
+Samakan dengan `packages.txt` (357) sejauh feed versi target menyediakan; nama paket bisa
 berubah antar versi — yang hilang/berubah catat di laporan, jangan diam-diam dilewati.
 Di luar feed resmi:
 - **luci-app-engsel + engsel 1.2.0-r1** — GitHub tsaQB/luci-app-engsel rilis v1.2.0.
@@ -241,6 +241,13 @@ Di luar feed resmi:
 - **luci-theme-alpha 3.9.7_beta2-r10 + luci-app-alpha-config** — GitHub
   derisamedia/luci-theme-alpha rilis 3.9.7-beta2 (.apk 25.12 / .ipk 24.10).
 - Tema feed resmi hanya bootstrap/material/openwrt; alpha+argon tidak ada di feed resmi.
+- **luci-app-tailscale-community** — ada di feed resmi 25.12, `apk add luci-app-tailscale-community`
+  (terpasang 26.345.78775~a82301f). Daemon tailscale sendiri dari feed resmi.
+- **luci-app-zerotier 1.2.4-r1** — tidak ada di feed resmi; GitHub Ser9ei/luci-app-zerotier
+  rilis v1.2.4 menyediakan `luci-app-zerotier-1.2.4-r1_25.12_all.apk` (25.12) dan
+  `..._24.10_all.ipk` (24.10). Install 25.12: `apk add --allow-untrusted`. Terverifikasi
+  post-install tidak mengubah /etc/config/zerotier dan daemon tetap ONLINE. Jangan restart
+  daemon/ubah config tunnel hanya untuk memasang LuCI-nya.
 
 Driver dongle USB (semua dari feed resmi, terpasang+terverifikasi modul ada di board):
 | Perangkat | Chip | Paket |
