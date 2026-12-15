@@ -1,0 +1,61 @@
+#!/bin/sh
+# one-shot-test-rc.local — pola tes sekali jalan yang aman untuk board yang
+# berpotensi freeze/hang. Contoh terapan: tes driver WiFi UWE5622 (modprobe
+# lalu iw dev) sebelum autoload diizinkan.
+#
+# Cara pakai:
+# 1. Sesuaikan bagian TES di bawah dengan yang mau diuji.
+# 2. Backup /etc/rc.local asli di rootfs card, salin file ini menjadi
+#    /etc/rc.local (chmod +x). File modul tambahan taruh di /root/.
+# 3. Boot board, tunggu, baca /root/one-shot-test.log dari card lewat
+#    card reader (atau SSH bila board ternyata terjangkau).
+# 4. Kembalikan rc.local asli, hapus marker /root/one-shot-test-done.
+#
+# Pengaman: marker dibuat SEBELUM tes dan di-sync, jadi bila tes membuat
+# board freeze dan harus power-cycle, boot pemulihan TIDAK menjalankan tes
+# lagi. Perintah yang berpotensi hang dijalankan di background dengan
+# watchdog, dan sysrq-w menangkap stack task yang macet ke dmesg.
+# Lihat README-BUILDKIT.md §8 untuk prosedur lengkap.
+[ -e /root/one-shot-test-done ] && exit 0
+touch /root/one-shot-test-done
+sync
+exec >> /root/one-shot-test.log 2>&1
+echo "=== one-shot-test start $(date) ==="
+echo "--- interrupts BEFORE ---"; cat /proc/interrupts
+echo "--- uptime/loadavg BEFORE ---"; uptime; cat /proc/loadavg
+sync
+
+# ===== TES (sesuaikan) =====
+modprobe uwe5622_bsp_sdio; echo "bsp rc=$?"; sync
+sleep 2
+# Ganti dengan modul kandidat bila menguji file .ko tertentu, mis.:
+# insmod /root/sprdwl_ng-kandidat.ko; echo "sprdwl rc=$?"; sync
+modprobe sprdwl_ng; echo "sprdwl rc=$?"; sync
+sleep 5
+echo "--- lsmod ---"; lsmod | grep -E "sprdwl|uwe|cfg80211"
+echo "--- interrupts AFTER load ---"; cat /proc/interrupts
+sync
+echo "=== iw dev (background, watchdog 10s) ==="; sync
+iw dev > /root/one-shot-test-iw.log 2>&1 &
+IW=$!
+sleep 10
+if kill -0 $IW 2>/dev/null; then echo "iw dev STILL RUNNING after 10s (freeze evidence)"; else echo "iw dev finished"; fi
+echo "--- iw output ---"; cat /root/one-shot-test-iw.log
+sync
+echo w > /proc/sysrq-trigger
+sleep 2
+echo "--- dmesg tail (incl sysrq) ---"; dmesg | tail -80
+sync
+echo "=== iwinfo (background, watchdog 10s) ==="; sync
+iwinfo > /root/one-shot-test-iwinfo.log 2>&1 &
+II=$!
+sleep 10
+if kill -0 $II 2>/dev/null; then echo "iwinfo STILL RUNNING after 10s"; else echo "iwinfo finished"; fi
+cat /root/one-shot-test-iwinfo.log
+# ===== akhir TES =====
+
+echo "--- ps ---"; ps w
+echo "--- uptime FINAL ---"; uptime; cat /proc/loadavg
+echo "=== one-shot-test end ==="
+sync
+exit 0

@@ -1,0 +1,17 @@
+#!/bin/sh
+# 98-diag-early — diagnosa dini saat board tidak terjangkau jaringan.
+# Cara pakai: salin file ini ke /etc/uci-defaults/98-diag-early di rootfs
+# SD card (lewat card reader di mesin Linux lain), chmod +x, boot board,
+# lalu baca /root/diag-early.log dari card yang sama.
+# uci-defaults berjalan sekali lalu file dihapus sistem — aman untuk boot
+# berikutnya. Lihat README-BUILDKIT.md §8 untuk prosedur lengkap.
+{
+echo "=== early date ==="; date
+echo "=== cmdline ==="; cat /proc/cmdline
+echo "=== net devices ==="; ls /sys/class/net
+echo "=== ip a ==="; ip a
+echo "=== df ==="; df -h
+echo "=== dmesg ==="; dmesg
+} > /root/diag-early.log 2>&1
+sync
+exit 0

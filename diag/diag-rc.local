@@ -1,0 +1,24 @@
+#!/bin/sh
+# diag-rc.local — diagnosa penuh di akhir boot saat board tidak terjangkau.
+# Cara pakai: backup dulu /etc/rc.local asli di rootfs card, salin file ini
+# menjadi /etc/rc.local (chmod +x), boot board, baca /root/diag.log dari
+# card lewat card reader, lalu KEMBALIKAN rc.local asli.
+# Berbeda dari 98-diag-early, rc.local berjalan TIAP boot — jangan lupa
+# mengembalikan yang asli setelah diagnosa selesai.
+# Lihat README-BUILDKIT.md §8 untuk prosedur lengkap.
+{
+echo "=== date ==="; date
+echo "=== cmdline ==="; cat /proc/cmdline
+echo "=== net devices ==="; ls /sys/class/net
+echo "=== ip a ==="; ip a
+echo "=== ip route ==="; ip route
+echo "=== df ==="; df -h
+echo "=== ps ==="; ps w
+echo "=== netstat ==="; netstat -lntu 2>/dev/null
+echo "=== uci network ==="; uci show network
+echo "=== lsmod ==="; lsmod
+echo "=== dmesg ==="; dmesg
+echo "=== logread ==="; logread
+} > /root/diag.log 2>&1
+sync
+exit 0
