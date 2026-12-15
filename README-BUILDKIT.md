@@ -273,7 +273,17 @@ package manager hasil Gate V (.apk↔apk, .ipk↔opkg) dan cek ketersediaan di f
   (`ra=disabled`, `dhcpv6=disabled` — modem seluler IPv4-only; RA ULA bikin tanda seru di HP, §7).
 - Firewall: zone lan `device` entries untuk tunnel (`zt<id>` + `tailscale0`).
 - Modem: interface `modem` proto modemmanager, apn `aha`, ipv4; usb-mode.json entri
-  DW5821 413c:81d7 dihapus; lpac backend uqmi /dev/cdc-wdm0 (lihat belum-beres §5).
+  DW5821 413c:81d7 dihapus; lpac backend uqmi /dev/cdc-wdm0 dengan wrapper terfix
+  di `overlay/usr/bin/lpac` (lihat fix lpac di bawah).
+- **Fix lpac (terverifikasi 2026-12-15)**: gejala `lpac chip info` error `euicc_init`,
+  LuCI "lpac rejected the operation". Root cause: wrapper `/usr/bin/lpac` mengekspor
+  `LPAC_APDU_QMI_DEVICE` + `LPAC_APDU_UQMI_DEBUG`, padahal binary `/usr/lib/lpac`
+  membaca `LPAC_QMI_DEV` + `LPAC_QMI_DEBUG` — device kosong, backend uqmi gagal
+  (bukan konflik ModemManager). Fix di board:
+  `sed -i 's/LPAC_APDU_QMI_DEVICE/LPAC_QMI_DEV/; s/LPAC_APDU_UQMI_DEBUG/LPAC_QMI_DEBUG/' /usr/bin/lpac`
+  (backup wrapper lama dulu). Wrapper terfix sudah di `overlay/usr/bin/lpac` kit ini.
+  Verifikasi: `lpac chip info` success (EID + firmware terbaca), `lpac profile list`
+  success. Backend AT tidak bisa dipakai modem ini (tanpa AT+CCHO) — tetap uqmi.
 - ZeroTier: blacklist §4.4 wajib ada di image fresh — jangan tinggalkan board online
   semalam tanpa fix kuota ini.
 
@@ -282,12 +292,12 @@ package manager hasil Gate V (.apk↔apk, .ipk↔opkg) dan cek ketersediaan di f
 **Terverifikasi di board (25.12.6/v6)**: boot, LAN DHCP 192.168.2.1, modem auto-connect,
 driver autoload, AP-ENABLED, HP connect iperf3 300 Mbps, reboot AP naik sendiri,
 ZeroTier peers via IP publik, log bersih; engsel terpasang; autofix apk-fix jalan;
+lpac chip info + profile list success setelah fix env wrapper (§4.6);
 DHCP DNS + IPv6-off diterapkan (hasil tanda seru di HP belum dikonfirmasi pemilik board).
 
 **Belum beres / belum terverifikasi**:
 - VHT80 ch157 belum dites (sekarang HT20 ch36; iperf 300 Mbps sudah di atas plafon HT20,
   driver vendor diduga negoisasi lebar sendiri).
-- lpac eSIM error `euicc_init` (backend uqmi /dev/cdc-wdm0 dipegang ModemManager) — diagnosa pending.
 - Keputusan encryption AP (sekarang hidden/open; board firmware komunitas DBAI dulu psk2) — menunggu pemilik board.
 - ZeroTier network Earth (<ZT_EARTH_ID>) masih join tanpa IP — boleh dilepas kapan-kapan.
 - Backup lama `backup-orangepi-20261201.tar.gz` belum naik Drive (di luar kit ini).
