@@ -1,0 +1,22 @@
+diff --git a/unisocwifi/cfg80211.c b/unisocwifi/cfg80211.c
+index 93054ad..cdb9ac7 100644
+--- a/unisocwifi/cfg80211.c
++++ b/unisocwifi/cfg80211.c
+@@ -1304,6 +1304,9 @@ sprdwl_cfg80211_change_station(struct wiphy *wiphy,
+ #endif
+ 
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
++/* Helpers used only by the 7.1+ get_station/dump_station below;
++ * guard them so kernels < 7.1 do not trip -Werror=unused-function. */
+ static bool sprdwl_vif_is_ap(struct sprdwl_vif *vif)
+ {
+ 	return vif->mode == SPRDWL_MODE_AP || vif->mode == SPRDWL_MODE_P2P_GO;
+@@ -1344,6 +1347,7 @@ static void sprdwl_ap_fill_sinfo(struct sprdwl_peer_entry *peer,
+ 		sinfo->filled |= BIT_ULL(NL80211_STA_INFO_CONNECTED_TIME);
+ 	}
+ }
++#endif /* LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0) */
+ 
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+ static int sprdwl_cfg80211_get_station(struct wiphy *wiphy,

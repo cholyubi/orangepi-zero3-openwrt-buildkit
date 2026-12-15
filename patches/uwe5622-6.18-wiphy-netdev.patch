@@ -1,0 +1,26 @@
+--- src/unisocwifi/main.c	2026-12-01 15:50:41.707113512 +0000
++++ src-wiphyfix/unisocwifi/main.c	2026-12-14 22:52:37.954463528 +0000
+@@ -1478,7 +1478,11 @@
+ #endif
+ 
+ 	/* register new Ethernet interface */
++	#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0) || defined(CPTCFG_CFG80211_MODULE) || defined(CPTCFG_CFG80211)
++	ret = cfg80211_register_netdevice(ndev);
++#else
+ 	ret = register_netdevice(ndev);
++#endif
+ 	if (ret) {
+ 		wl_ndev_log(L_ERR, ndev, "failed to regitster netdev(%d)!\n", ret);
+ 		goto err;
+@@ -1500,7 +1504,11 @@
+ 	if (vif->priv->fw_capa & SPRDWL_CAPA_MC_FILTER)
+ 		kfree(vif->mc_filter);
+ 	sprdwl_deinit_vif(vif);
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0) || defined(CPTCFG_CFG80211_MODULE) || defined(CPTCFG_CFG80211)
++	cfg80211_unregister_netdevice(vif->ndev);
++#else
+ 	unregister_netdevice(vif->ndev);
++#endif
+ }
+ 
+ struct wireless_dev *sprdwl_add_iface(struct sprdwl_priv *priv,
