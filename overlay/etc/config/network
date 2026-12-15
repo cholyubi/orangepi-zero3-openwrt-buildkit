@@ -1,0 +1,46 @@
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	list ipaddr '127.0.0.1/8'
+
+config globals 'globals'
+	option dhcp_default_duid '000414449ed421dd4464b6ebf2dcae4ea32c'
+	option ula_prefix 'fd77:97ff:fdd1::/48'
+
+config device
+	option name 'br-lan'
+	option type 'bridge'
+	list ports 'eth0'
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	option ipaddr '192.168.2.1'
+	option ip6assign '60'
+	option netmask '255.255.255.0'
+
+config interface 'modem'
+	option proto 'modemmanager'
+	option device '/sys/devices/platform/soc/5310000.usb/usb4/4-1'
+	option apn 'aha'
+	option iptype 'ipv4'
+	option allowedauth 'none'
+	option loglevel 'ERR'
+	option disabled '0'
+
+config interface 'atc'
+	option proto 'atc'
+	option apn 'internet'
+	option auth '0'
+	option pdp 'IP'
+	option atc_debug '0'
+	option disabled '1'
+
+config interface 'xmm'
+	option proto 'xmm'
+	option apn 'internet'
+	option auth 'auto'
+	option pdp 'ipv4v6'
+	option disabled '1'
+

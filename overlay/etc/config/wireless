@@ -1,0 +1,20 @@
+
+config wifi-device 'radio0'
+	option type 'mac80211'
+	option path 'platform/unisoc_wifi'
+	option channel '36'
+	option band '5g'
+	option htmode 'HT20'
+	option country 'ID'
+	option cell_density '0'
+	option disabled '0'
+
+config wifi-iface 'default_radio0'
+	option device 'radio0'
+	option network 'lan'
+	option mode 'ap'
+	option ssid '<SSID>'
+	option encryption 'none'
+	option hidden '1'
+	option key 'REDACTED'
+

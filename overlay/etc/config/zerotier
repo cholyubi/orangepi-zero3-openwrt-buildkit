@@ -1,0 +1,18 @@
+
+config zerotier 'global'
+	option enabled '1'
+	option port '9993'
+	option secret 'REDACTED'
+	option local_conf_path '/etc/zerotier/local.conf'
+
+config network 'earth'
+	option id '<ZT_EARTH_ID>'
+	option allow_managed '1'
+	option allow_global '0'
+	option allow_default '0'
+	option allow_dns '0'
+
+config network 'mynet'
+	option id '<ZT_NETWORK_ID>'
+	option allow_managed '1'
+
