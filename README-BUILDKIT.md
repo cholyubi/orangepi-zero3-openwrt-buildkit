@@ -77,7 +77,7 @@ hasil checklist §6 per baris; yang belum terverifikasi ditandai eksplisit. Beda
   **Hanya untuk basis v6/25.12.6.**
 - `overlay/` — file rootfs apa adanya dari board (path = path di rootfs), secret teredaksi.
 - `config/` — dump `uci show` wireless/dhcp/network/firewall/zerotier/lpac, secret teredaksi.
-- `packages.txt` — 335 paket terpasang di board (`apk list --installed`).
+- `packages.txt` — 355 paket terpasang di board (`apk list --installed`).
 - `reference/` — FREEZE-INVESTIGATION.md (root cause WiFi), BUILD-V6-REPORT.md, v6.manifest
   (333 paket image v6).
 - `diag/` — script diagnosa via card reader saat board tidak terjangkau (§8):
@@ -228,12 +228,30 @@ Salin `overlay/` ke rootfs. Isi kunci:
   secret, wireless key bila encryption diganti).
 
 ### 4.5 Paket — daftar berlaku, nama/format sensitif versi
-Samakan dengan `packages.txt` (335) sejauh feed versi target menyediakan; nama paket bisa
+Samakan dengan `packages.txt` (355) sejauh feed versi target menyediakan; nama paket bisa
 berubah antar versi — yang hilang/berubah catat di laporan, jangan diam-diam dilewati.
 Di luar feed resmi:
 - **luci-app-engsel + engsel 1.2.0-r1** — GitHub tsaQB/luci-app-engsel rilis v1.2.0.
   Pilih varian arch `aarch64_cortex-a53` + mayor versi: `openwrt24` (.ipk) untuk 24.10,
   `openwrt25` (.apk) untuk 25.12. Install 25.12: `apk add --allow-untrusted`.
+- **luci-theme-argon 3.2.2-r1 + luci-app-argon-config** — GitHub jerrykuku/luci-theme-argon
+  rilis v3.2.2 (ada .apk untuk 25.12 dan .ipk untuk 24.10). Catatan: post-install argon
+  mengganti tema aktif (`luci.main.mediaurlbase=/luci-static/argon`) — kembalikan manual
+  bila tidak diinginkan.
+- **luci-theme-alpha 3.9.7_beta2-r10 + luci-app-alpha-config** — GitHub
+  derisamedia/luci-theme-alpha rilis 3.9.7-beta2 (.apk 25.12 / .ipk 24.10).
+- Tema feed resmi hanya bootstrap/material/openwrt; alpha+argon tidak ada di feed resmi.
+
+Driver dongle USB (semua dari feed resmi, terpasang+terverifikasi modul ada di board):
+| Perangkat | Chip | Paket |
+|---|---|---|
+| TP-Link TL-WN722N v1 | AR9271 | kmod-ath9k-htc + ath9k-htc-firmware |
+| TP-Link TL-WN722N v2/v3 | RTL8188EU | kmod-rtl8xxxu + rtl8188eu-firmware |
+| TP-Link TL-WN727N | MT7601U | kmod-mt7601u + mt7601u-firmware |
+| Dongle D-Link/Realtek AC | RTL8812AU / RTL8821CU | kmod-rtw88-8812au / kmod-rtw88-8821cu |
+| Dongle Ralink lama | RT2800 | kmod-rt2800-usb + rt2800-usb-firmware |
+| Dongle Realtek lama | RTL8192CU | kmod-rtl8192cu + rtl8192cu-firmware |
+| USB-to-LAN | RTL8152/8153, ASIX, AX88179 | kmod-usb-net-rtl8152, kmod-usb-net-asix, kmod-usb-net-asix-ax88179 |
 - Paket transplant firmware komunitas DBAI (183 file) + HAT hotplug scripts (20-wwan-hat dll) — lihat
   reference/BUILD-V6-REPORT.md.
 
