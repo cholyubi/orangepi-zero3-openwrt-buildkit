@@ -302,6 +302,24 @@ package manager hasil Gate V (.apk↔apk, .ipk↔opkg) dan cek ketersediaan di f
 - ZeroTier: blacklist §4.4 wajib ada di image fresh — jangan tinggalkan board online
   semalam tanpa fix kuota ini.
 
+- **Kartu SD rusak menyamar sebagai bug firmware (2026-12-15 malam)**: board macet
+  boot berulang, LAN LED mati, diag awal tidak menulis log, tapi fsck di PC/NAS
+  bersih dan kartu terbaca normal. Kartu firmware lain boot aman di board yang
+  sama; flash bersih terverifikasi ke kartu lama tetap tidak boot; kartu BARU
+  boot normal + AP konek. Kesimpulan: kartu lama lemah di mode SDIO board.
+  Pelajaran: tes kartu pembanding sebelum menyalahkan image/driver; jangan
+  timpa satu-satunya kartu yang terbukti jalan.
+- **Backup image utuh**: `sync; nice -n 19 dd if=/dev/mmcblk0 bs=1M
+  count=<akhir partisi rootfs> | gzip -1` ke USB di board sehat (~14 mnt,
+  board tetap responsif). Rootfs 8 GiB tidak sparse -> hasil ~900 MB walau
+  terpakai ~200 MB. Image berisi secret: simpan privat (NAS/Drive pribadi),
+  JANGAN masuk kit/repo publik. Restore sekali burn:
+  `gzip -dc img.gz | dd of=/dev/sdX bs=4M conv=fsync`. dd mentah di kartu
+  yang sakit bisa membekukan board; jangan transfer image lewat kuota seluler.
+- **Keputusan pemilik board (2026-12-15 malam)**: lpac/eSIM Manager dihapus
+  total (menu LuCI dinonaktifkan), SQM/cake-autorate dibatalkan,
+  `luci-app-filemanager` dari feed resmi ditambahkan. Total 362 paket.
+
 ## 5. Status verifikasi
 
 **Terverifikasi di board (25.12.6/v6)**: boot, LAN DHCP 192.168.2.1, modem auto-connect,

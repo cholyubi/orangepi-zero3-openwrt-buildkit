@@ -77,7 +77,7 @@ hasil checklist §6 per baris; yang belum terverifikasi ditandai eksplisit. Beda
   **Hanya untuk basis v6/25.12.6.**
 - `overlay/` — file rootfs apa adanya dari board (path = path di rootfs), secret teredaksi.
 - `config/` — dump `uci show` wireless/dhcp/network/firewall/zerotier/lpac, secret teredaksi.
-- `packages.txt` — 362 paket terpasang di board (`apk list --installed`).
+- `packages.txt` — 355 paket terpasang di board (`apk list --installed`).
 - `reference/` — FREEZE-INVESTIGATION.md (root cause WiFi), BUILD-V6-REPORT.md, v6.manifest
   (333 paket image v6).
 - `diag/` — script diagnosa via card reader saat board tidak terjangkau (§8):
@@ -216,17 +216,9 @@ Rollback di board sekarang: `/root/uImage-v6-backup`.
 
 ### 4.4 Overlay — berlaku semua versi
 Salin `overlay/` ke rootfs. Isi kunci:
-- `etc/modules.d/50-uwe5622` → autoload `sprdwl_ng debug_level=0` (menarik BSP via
-  depends). Parameter WAJIB ditulis di baris modules.d ini: `etc/modprobe.d/sprdwl.conf`
-  saja TIDAK terpakai saat load via modules.d (terbukti 2026-12-15 malam: debug_level
-  live tetap 1, logread penuh spam kern.err sprdwl `tx_addba failed`). Pasang hanya
-  setelah tes one-shot §4.2 lolos. Perbaikan live tanpa reboot:
-  `echo 0 > /sys/module/sprdwl_ng/parameters/debug_level`.
-- `etc/modprobe.d/sprdwl.conf` → `options sprdwl_ng debug_level=0` (pendamping di atas).
-- `etc/profile.d/40-esim.sh` + `usr/bin/esim-{list,info,on,off,del,dl,help}` → alias
-  eSIM output tabel rapi, satu lpac terkunci + timeout, parser `jsonfilter` bawaan
-  (jq hasil transplant di board rusak: libjq hilang). Wrapper di /usr/bin wajib ada
-  karena profile.d hanya dibaca login shell (sesi lama/ttyd tidak mengenal alias).
+- `etc/modules.d/50-uwe5622` → autoload `sprdwl_ng` (menarik BSP via depends).
+  Pasang hanya setelah tes one-shot §4.2 lolos.
+- `etc/modprobe.d/sprdwl.conf` → `options sprdwl_ng debug_level=0` (log vendor senyap).
 - `etc/zerotier/local.conf` → `interfacePrefixBlacklist: ["tailscale"]` (**fix kuota seluler**,
   §7) + UCI `zerotier.global.local_conf_path=/etc/zerotier/local.conf`.
 - `usr/bin/modemmanager-autofix` → versi fix `apk info -e`. **Sensitif versi:** di basis
@@ -236,7 +228,7 @@ Salin `overlay/` ke rootfs. Isi kunci:
   secret, wireless key bila encryption diganti).
 
 ### 4.5 Paket — daftar berlaku, nama/format sensitif versi
-Samakan dengan `packages.txt` (362) sejauh feed versi target menyediakan; nama paket bisa
+Samakan dengan `packages.txt` (357) sejauh feed versi target menyediakan; nama paket bisa
 berubah antar versi — yang hilang/berubah catat di laporan, jangan diam-diam dilewati.
 Di luar feed resmi:
 - **luci-app-engsel + engsel 1.2.0-r1** — GitHub tsaQB/luci-app-engsel rilis v1.2.0.
@@ -307,17 +299,6 @@ package manager hasil Gate V (.apk↔apk, .ipk↔opkg) dan cek ketersediaan di f
   memanggil lpac beruntun/bersamaan sehingga channel UIM QMI bentrok dengan
   ModemManager, modem hang dan merembet ke userspace. Tulis dugaan ini sebagai dugaan,
   bukan fakta, sampai ada log yang membuktikannya.
-- **⚠️ lpac CLI pun bisa memutus internet modem (2026-12-15 malam, terbukti dmesg)**:
-  satu panggilan `esim-list` membuat modem USB disconnect/re-enumerate 2x di menit yang
-  sama, internet putus lalu pulih setelah reconnect/restart modem. Sebab: backend uqmi
-  lpac membuka `/dev/cdc-wdm0` langsung (`uqmi -s -d ...`, tanpa qmi-proxy) berebut
-  kanal QMI dengan ModemManager. Jadi jangan jalankan lpac (termasuk list/info) saat
-  internet sedang penting; switch profil memang pasti disconnect. Terkendali:
-  `ifdown modem` → lpac → `ifup modem`.
-- **logread `Failed to find log object`** (2026-12-15 malam): objek `log` hilang dari
-  ubus setelah ubusd restart manual, logd tidak mendaftar ulang. Fix:
-  `/etc/init.d/log restart` (buffer log RAM ikut ter-reset). Setiap restart ubusd
-  wajib diikuti restart log.
 - ZeroTier: blacklist §4.4 wajib ada di image fresh — jangan tinggalkan board online
   semalam tanpa fix kuota ini.
 
@@ -335,12 +316,9 @@ package manager hasil Gate V (.apk↔apk, .ipk↔opkg) dan cek ketersediaan di f
   JANGAN masuk kit/repo publik. Restore sekali burn:
   `gzip -dc img.gz | dd of=/dev/sdX bs=4M conv=fsync`. dd mentah di kartu
   yang sakit bisa membekukan board; jangan transfer image lewat kuota seluler.
-- **Keputusan pemilik board (2026-12-15 malam)**: menu LuCI eSIM Manager tetap
-  dinonaktifkan, SQM/cake-autorate dibatalkan, `luci-app-filemanager` dari feed
-  resmi ditambahkan. Total 362 paket. Larut malam: wrapper lpac diperbaiki lagi
-  (tahap 1) + alias esim rapi dipasang, GUI tetap mati, lpac via SSH saja dengan
-  peringatan disconnect di atas. Backup config privat terbaru memuat semua fix ini;
-  backup image utuh sebelumnya BELUM memuat fix larut malam.
+- **Keputusan pemilik board (2026-12-15 malam)**: lpac/eSIM Manager dihapus
+  total (menu LuCI dinonaktifkan), SQM/cake-autorate dibatalkan,
+  `luci-app-filemanager` dari feed resmi ditambahkan. Total 362 paket.
 
 ## 5. Status verifikasi
 
