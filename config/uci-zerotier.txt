@@ -1,0 +1,14 @@
+zerotier.global=zerotier
+zerotier.global.enabled='1'
+zerotier.global.port='9993'
+zerotier.global.secret='REDACTED'
+zerotier.global.local_conf_path='/etc/zerotier/local.conf'
+zerotier.earth=network
+zerotier.earth.id='<ZT_EARTH_ID>'
+zerotier.earth.allow_managed='1'
+zerotier.earth.allow_global='0'
+zerotier.earth.allow_default='0'
+zerotier.earth.allow_dns='0'
+zerotier.mynet=network
+zerotier.mynet.id='<ZT_NETWORK_ID>'
+zerotier.mynet.allow_managed='1'
