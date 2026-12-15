@@ -284,6 +284,21 @@ package manager hasil Gate V (.apk↔apk, .ipk↔opkg) dan cek ketersediaan di f
   (backup wrapper lama dulu). Wrapper terfix sudah di `overlay/usr/bin/lpac` kit ini.
   Verifikasi: `lpac chip info` success (EID + firmware terbaca), `lpac profile list`
   success. Backend AT tidak bisa dipakai modem ini (tanpa AT+CCHO) — tetap uqmi.
+- **⚠️ PERINGATAN freeze eSIM manager LuCI (2026-12-15)**: setelah fix wrapper di atas,
+  membuka halaman LuCI eSIM manager (`luci-app-lpac`) membuat board **freeze userspace**
+  (~10:40 WITA): AP masih beacon (terdeteksi scan dari board tetangga, ch36), tapi ping
+  LAN mati dan Tailscale/ZeroTier mati; pulih hanya dengan power-cycle fisik (~17:33).
+  lpac lewat SSH satu-satu aman (chip info + profile list sukses 2×, termasuk setelah
+  reboot). **Jangan buka eSIM manager di LuCI — pakai lpac via SSH saja.** Menu LuCI
+  dinonaktifkan atas pilihan pemilik board; cara menonaktifkan di board:
+  `mkdir -p /root/lpac-luci-disabled && mv /usr/share/luci/menu.d/luci-app-lpac.json /root/lpac-luci-disabled/`
+  lalu bersihkan cache LuCI (`rm -f /tmp/luci-indexcache*`) dan restart rpcd
+  (`/etc/init.d/rpcd restart`); lpac CLI tetap jalan. Cara mengembalikan: pindahkan
+  file json itu kembali ke `/usr/share/luci/menu.d/`, bersihkan cache, restart rpcd.
+  Mekanisme persis **belum terbukti** (log hilang saat power-cycle); dugaan: LuCI
+  memanggil lpac beruntun/bersamaan sehingga channel UIM QMI bentrok dengan
+  ModemManager, modem hang dan merembet ke userspace. Tulis dugaan ini sebagai dugaan,
+  bukan fakta, sampai ada log yang membuktikannya.
 - ZeroTier: blacklist §4.4 wajib ada di image fresh — jangan tinggalkan board online
   semalam tanpa fix kuota ini.
 
